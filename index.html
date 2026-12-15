@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Puñuelada Navideña — Las 13 Puñaladas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #121619;
+      --cream: #F3EAD8;
+      --cream-dark: #E4D5B7;
+      --red: #D63A26;
+      --red-dark: #A62616;
+      --gold: #E59A24;
+      --green: #3A5F3D;
+      --ink: #181818;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(rgba(243, 234, 216, 0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Luces navideñas superiores */
+    .lights-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      background: #0b0e10;
+      border-bottom: 3px solid var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: glow 1.6s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #D63A26; box-shadow: 0 0 10px #D63A26; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #E59A24; box-shadow: 0 0 10px #E59A24; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #4C8C52; box-shadow: 0 0 10px #4C8C52; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #F3EAD8; box-shadow: 0 0 10px #F3EAD8; animation-delay: 1.2s; }
+
+    @keyframes glow {
+      from { opacity: 0.45; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1.1); }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Tarjeta estilo cartel retro */
+    .poster-card {
+      background: var(--cream);
+      border: 5px solid var(--red);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 0 var(--red-dark), 0 18px 35px rgba(0, 0, 0, 0.65);
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .poster-card::before {
+      content: "✦";
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      color: var(--gold);
+      font-size: 20px;
+    }
+
+    .poster-card::after {
+      content: "✦";
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      color: var(--gold);
+      font-size: 20px;
+    }
+
+    .retro-title {
+      font-family: 'Shrikhand', cursive;
+      color: var(--red);
+      text-align: center;
+      font-size: 2rem;
+      line-height: 1.05;
+      margin: 4px 0 8px;
+      text-shadow: 2px 2px 0px var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      background: #FFFDF8;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(214, 58, 38, 0.25);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #FFFDF8;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #FFFDF8;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: auto;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    /* Cuadrícula de participantes */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .player-card {
+      background: #FFFDF8;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 6px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 var(--ink);
+      position: relative;
+    }
+
+    .player-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .player-card.selected {
+      background: var(--gold);
+      border-color: var(--red);
+      box-shadow: 0 4px 0 var(--red);
+      transform: scale(1.03);
+    }
+
+    .player-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--ink);
+      background: var(--cream-dark);
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .question-box {
+      background: var(--bg-dark);
+      color: var(--cream);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      margin: 12px 0 16px;
+    }
+
+    .question-text {
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 0;
+    }
+
+    .status-pill {
+      background: var(--cream-dark);
+      border: 2px dashed var(--red);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+
+    /* Podio de ganadores */
+    .winner-item {
+      background: #FFFDF8;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .winner-q {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .winner-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .winner-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .winner-info h3 {
+      margin: 0;
+      font-family: 'Shrikhand', cursive;
+      font-size: 1.35rem;
+      color: var(--ink);
+    }
+
+    .winner-votes {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* Cuenta regresiva */
+    .countdown-screen {
+      text-align: center;
+      padding: 40px 10px;
+    }
+
+    .countdown-number {
+      font-family: 'Shrikhand', cursive;
+      font-size: 6rem;
+      color: var(--red);
+      text-shadow: 4px 4px 0 var(--gold);
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.12); }
+    }
+
+    /* Panel Admin */
+    .admin-panel {
+      background: #1d2328;
+      color: var(--cream);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .hidden { display: none !important; }
+    .error-msg { color: var(--red); font-weight: 700; text-align: center; margin-top: 8px; }
+    .footer-admin-link {
+      text-align: center;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+    .footer-admin-link button {
+      background: none;
+      border: none;
+      color: rgba(243, 234, 216, 0.45);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Luces navideñas -->
+  <div class="lights-bar">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- PANTALLA 1: CÓDIGO DE ACCESO -->
+    <div id="screen-login" class="poster-card">
+      <div style="text-align:center;"><span class="badge">🎄 Edición Sin Censura 🔪</span></div>
+      <h1 class="retro-title">Puñuelada Navideña</h1>
+      <p class="subtitle">13 preguntas • Cero inocencia • Pura traición</p>
+      <p style="text-align:center; font-weight:600; margin-bottom:14px;">Ingresa la palabra clave de la invitación para entrar al chisme:</p>
+      <input type="text" id="secret-code-input" placeholder="Escribe la clave aquí..." autocomplete="off" />
+      <button class="btn btn-red" onclick="checkCode()">¡Afilar el Bastón! 🔪</button>
+      <p id="login-error" class="error-msg hidden">❌ Clave incorrecta, buñuelo.</p>
+    </div>
+
+    <!-- PANTALLA 2: SELECCIÓN DE PERFIL -->
+    <div id="screen-select-player" class="poster-card hidden">
+      <div style="text-align:center;"><span class="badge">Paso 2 de 2</span></div>
+      <h2 class="retro-title" style="font-size:1.65rem;">¿Quién eres tú?</h2>
+      <p style="text-align:center; font-weight:600; margin:0 0 8px;">Toca tu foto para entrar a la sala. Tu voto será 100% anónimo.</p>
+      <div id="select-player-grid" class="players-grid"></div>
+    </div>
+
+    <!-- PANTALLA 3: SALA DE ESPERA (PREGUNTA 0) -->
+    <div id="screen-lobby" class="poster-card hidden">
+      <div style="text-align:center;"><span class="badge" id="lobby-player-badge">Hola</span></div>
+      <h2 class="retro-title" style="font-size:1.7rem; margin-top:10px;">¡Ya estás adentro!</h2>
+      <div class="question-box">
+        <p style="font-size:1.1rem; margin:0;">🍩 Esperando a que el anfitrión lance la <strong>Primera Puñalada</strong>...</p>
+      </div>
+      <p style="text-align:center; font-weight:600; color:var(--green);">
+        Mantén esta pantalla abierta. Apenas empiece, todos verán la misma pregunta al mismo tiempo.
+      </p>
+    </div>
+
+    <!-- PANTALLA 4: VOTACIÓN EN VIVO (PREGUNTAS 1 A 13) -->
+    <div id="screen-vote" class="poster-card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge" id="q-counter">Pregunta 1 de 13</span>
+        <span style="font-weight:700; font-size:0.85rem; color:var(--green);" id="voter-tag"></span>
+      </div>
+
+      <div class="question-box">
+        <p class="question-text" id="q-text">Cargando pregunta...</p>
+      </div>
+
+      <div id="voting-area">
+        <p style="text-align:center; font-weight:700; margin:0 0 6px; font-size:0.95rem;">👇 Toca a tu víctima para apuñalar:</p>
+        <div id="vote-grid" class="players-grid"></div>
+        <button id="confirm-vote-btn" class="btn btn-red hidden" style="margin-top:16px;" onclick="submitVote()">
+          ¡Confirmar Puñalada! 🔪
+        </button>
+      </div>
+
+      <div id="already-voted-area" class="status-pill hidden">
+        <div style="font-size:1.8rem; margin-bottom:4px;">🤫🔪</div>
+        <div style="font-size:1.1rem; color:var(--red);">¡Puñalada registrada!</div>
+        <div style="font-size:0.92rem; margin-top:4px;">Esperando a que los demás cobardes terminen de votar...</div>
+        <div id="live-vote-count" style="margin-top:8px; font-weight:700; color:var(--green);"></div>
+      </div>
+    </div>
+
+    <!-- PANTALLA 5: CUENTA REGRESIVA DRAMÁTICA -->
+    <div id="screen-countdown" class="poster-card countdown-screen hidden">
+      <span class="badge">🔥 Se acabó la votación 🔥</span>
+      <h2 class="retro-title" style="font-size:1.8rem; margin-top:14px;">Revelando a los más untados en...</h2>
+      <div class="countdown-number" id="countdown-num">5</div>
+      <p style="font-weight:700; color:var(--green);">¡Preparen los tragos!</p>
+    </div>
+
+    <!-- PANTALLA 6: GRAN PREMIACIÓN FINAL (13 GANADORES) -->
+    <div id="screen-results" class="poster-card hidden">
+      <div style="text-align:center;"><span class="badge">🏆 Veredicto Final 🏆</span></div>
+      <h1 class="retro-title" style="font-size:1.85rem;">Los 13 Ganadores</h1>
+      <p class="subtitle">El pueblo ha hablado y no hubo piedad</p>
+      <div id="results-list"></div>
+    </div>
+
+    <!-- PANEL DE CONTROL DEL ANFITRIÓN (GUS) -->
+    <div id="admin-panel" class="admin-panel hidden">
+      <div class="admin-header">
+        <span>👑 PANEL ANFITRIÓN (GUS)</span>
+        <span id="admin-status-text">Estado: Sala de espera</span>
+      </div>
+      <div id="admin-vote-tracker" style="font-size:0.9rem; margin-bottom:12px; background:#121619; padding:10px; border-radius:10px;">
+        Votos en esta ronda: <strong>0 / 9</strong>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-small" style="flex:1;" onclick="adminNextStep()">Siguiente Paso ➡️</button>
+        <button class="btn btn-green btn-small" onclick="adminPrevStep()">⬅️ Atrás</button>
+        <button class="btn btn-red btn-small" onclick="adminResetGame()">Reiniciar Todo 🔄</button>
+      </div>
+    </div>
+
+    <!-- Botón discreto para activar modo anfitrión -->
+    <div class="footer-admin-link">
+      <button onclick="unlockAdmin()">Modo Anfitrión</button>
+      <span style="color:rgba(243,234,216,0.25);"> • </span>
+      <button onclick="changePlayer()">Cambiar mi perfil</button>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN DE SUPABASE Y PARTICIPANTES
+    // ==========================================
+    const SUPABASE_URL = 'https://isxswriruiyucbpjudoh.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable__l8W8erDnFJfktgPz1c91w_9QgtRIzK';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const SECRET_CODE = 'puñalada';
+    const ADMIN_CODE = 'ADMIN13';
+
+    const PARTICIPANTS = [
+      { name: 'Dianis',   photo: 'fotos/Dianis.jpeg' },
+      { name: 'Gabo',     photo: 'fotos/Gabo.jpg' },
+      { name: 'Gus',      photo: 'fotos/Gus.jpg' },
+      { name: 'Jhonsito', photo: 'fotos/Jhonsito.jpeg' },
+      { name: 'Juan',     photo: 'fotos/Juan.png' },
+      { name: 'Juli',     photo: 'fotos/Juli.jpeg' },
+      { name: 'Laura',    photo: 'fotos/Laura.jpg' },
+      { name: 'Lorren',   photo: 'fotos/Lorren.jpeg' },
+      { name: 'Sebas',    photo: 'fotos/Sebas.jpeg' }
+    ];
+
+    const QUESTIONS = [
+      "1. ¿Quién es el más pendejo del grupo?",
+      "2. ¿Quién tiene más probabilidades de tener moza?",
+      "3. ¿Quién terminaría en la cárcel y por qué?",
+      "4. ¿Quién llamaría ebrio a su ex a las 3 de la mañana?",
+      "5. ¿Quién sería capaz de meterse con la pareja de un amigo?",
+      "6. ¿Quién tiene más cara de llevar una doble vida?",
+      "7. ¿Quién sería capaz de vender a sus amigos por plata?",
+      "8. ¿Quién terminaría en un motel con alguien que acaba de conocer?",
+      "9. ¿Quién es el más tóxico cuando se enamora?",
+      "10. ¿Quién tiene más secretos que debería llevarse a la tumba?",
+      "11. ¿Quién sería capaz de acostarse con dos personas del mismo grupo?",
+      "12. ¿Quién tendría un romance clandestino con alguien que ya tiene pareja?",
+      "13. ¿Quién mandaría una foto íntima y después fingiría que le hackearon el celular?"
+    ];
+
+    // ==========================================
+    // ESTADO LOCAL
+    // ==========================================
+    let currentUser = localStorage.getItem('punuelada_user') || null;
+    let isAuthorized = localStorage.getItem('punuelada_auth') === 'true';
+    let isAdmin = localStorage.getItem('punuelada_admin') === 'true';
+    let currentQuestion = 0;
+    let selectedTarget = null;
+    let allVotes = [];
+    let countdownTriggered = false;
+
+    // Inicializar
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderPlayerSelectors();
+      if (isAdmin) document.getElementById('admin-panel').classList.remove('hidden');
+
+      if (!isAuthorized) {
+        showScreen('screen-login');
+      } else if (!currentUser) {
+        showScreen('screen-select-player');
+      } else {
+        await syncEverything();
+      }
+
+      subscribeRealtime();
+    });
+
+    function showScreen(id) {
+      ['screen-login', 'screen-select-player', 'screen-lobby', 'screen-vote', 'screen-countdown', 'screen-results']
+        .forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // 1. Validar código "Puñalada"
+    function checkCode() {
+      const val = document.getElementById('secret-code-input').value.trim().toLowerCase();
+      // Acepta con ñ o n por si algún teclado molesta
+      if (val === 'puñalada' || val === 'punalada') {
+        localStorage.setItem('punuelada_auth', 'true');
+        isAuthorized = true;
+        document.getElementById('login-error').classList.add('hidden');
+        if (!currentUser) {
+          showScreen('screen-select-player');
+        } else {
+          syncEverything();
+        }
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    // 2. Renderizar cuadrícula de selección de usuario
+    function renderPlayerSelectors() {
+      const grid = document.getElementById('select-player-grid');
+      grid.innerHTML = '';
+      PARTICIPANTS.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+          <img src="${p.photo}" alt="${p.name}" class="player-avatar" onerror="this.src='https://api.dicebear.com/7.x/fun-emoji/svg?seed=${p.name}'">
+          <div class="player-name">${p.name}</div>
+        `;
+        card.onclick = () => {
+          currentUser = p.name;
+          localStorage.setItem('punuelada_user', p.name);
+          syncEverything();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function changePlayer() {
+      if (!isAuthorized) return;
+      localStorage.removeItem('punuelada_user');
+      currentUser = null;
+      showScreen('screen-select-player');
+    }
+
+    // 3. Sincronización con Supabase
+    async function syncEverything() {
+      const { data: state } = await db.from('game_state').select('*').eq('id', 1).single();
+      const { data: votes } = await db.from('votes').select('*');
+      allVotes = votes || [];
+      if (state) {
+        currentQuestion = state.current_question;
+        updateUI();
+      }
+    }
+
+    function subscribeRealtime() {
+      db.channel('punuelada-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state' }, payload => {
+          if (payload.new) {
+            currentQuestion = payload.new.current_question;
+            selectedTarget = null;
+            updateUI();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, async () => {
+          const { data: votes } = await db.from('votes').select('*');
+          allVotes = votes || [];
+          updateVoteCounters();
+        })
+        .subscribe();
+    }
+
+    function updateUI() {
+      updateAdminPanel();
+      if (!isAuthorized || !currentUser) return;
+
+      if (currentQuestion === 0) {
+        countdownTriggered = false;
+        document.getElementById('lobby-player-badge').textContent = `👤 Jugando como: ${currentUser}`;
+        showScreen('screen-lobby');
+      } else if (currentQuestion >= 1 && currentQuestion <= 13) {
+        renderQuestionScreen();
+      } else if (currentQuestion >= 14) {
+        if (!countdownTriggered) {
+          countdownTriggered = true;
+          runCountdownAndResults();
+        } else {
+          renderResults();
+          showScreen('screen-results');
+        }
+      }
+    }
+
+    // 4. Pantalla de votación
+    function renderQuestionScreen() {
+      showScreen('screen-vote');
+      document.getElementById('q-counter').textContent = `Pregunta ${currentQuestion} de 13`;
+      document.getElementById('voter-tag').textContent = `👤 ${currentUser}`;
+      document.getElementById('q-text').textContent = QUESTIONS[currentQuestion - 1];
+
+      const myVote = allVotes.find(v => v.question_number === currentQuestion && v.voter_name === currentUser);
+
+      if (myVote) {
+        document.getElementById('voting-area').classList.add('hidden');
+        document.getElementById('already-voted-area').classList.remove('hidden');
+      } else {
+        document.getElementById('voting-area').classList.remove('hidden');
+        document.getElementById('already-voted-area').classList.add('hidden');
+        document.getElementById('confirm-vote-btn').classList.add('hidden');
+
+        const voteGrid = document.getElementById('vote-grid');
+        voteGrid.innerHTML = '';
+        PARTICIPANTS.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'player-card';
+          card.innerHTML = `
+            <img src="${p.photo}" alt="${p.name}" class="player-avatar" onerror="this.src='https://api.dicebear.com/7.x/fun-emoji/svg?seed=${p.name}'">
+            <div class="player-name">${p.name}</div>
+          `;
+          card.onclick = () => {
+            document.querySelectorAll('#vote-grid .player-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedTarget = p.name;
+            const btn = document.getElementById('confirm-vote-btn');
+            btn.textContent = `¡Apuñalar a ${p.name}! 🔪`;
+            btn.classList.remove('hidden');
+          };
+          voteGrid.appendChild(card);
+        });
+      }
+      updateVoteCounters();
+    }
+
+    async function submitVote() {
+      if (!selectedTarget || !currentUser) return;
+      const btn = document.getElementById('confirm-vote-btn');
+      btn.disabled = true;
+      btn.textContent = 'Clavando puñalada...';
+
+      const { error } = await db.from('votes').insert({
+        question_number: currentQuestion,
+        voter_name: currentUser,
+        voted_for: selectedTarget
+      });
+
+      btn.disabled = false;
+      if (!error) {
+        await syncEverything();
+      } else {
+        alert('Hubo un error al registrar tu voto, intenta de nuevo.');
+      }
+    }
+
+    function updateVoteCounters() {
+      const roundVotes = allVotes.filter(v => v.question_number === currentQuestion);
+      const count = roundVotes.length;
+      const liveText = document.getElementById('live-vote-count');
+      if (liveText) {
+        liveText.textContent = `Han votado ${count} de ${PARTICIPANTS.length} participantes`;
+      }
+      const adminTracker = document.getElementById('admin-vote-tracker');
+      if (adminTracker) {
+        const votersNames = roundVotes.map(v => v.voter_name).join(', ') || 'Nadie aún';
+        adminTracker.innerHTML = `Votos en esta ronda: <strong>${count} / ${PARTICIPANTS.length}</strong><br><span style="font-size:0.8rem; color:#E59A24;">Ya votaron: ${votersNames}</span>`;
+      }
+    }
+
+    // 5. Cuenta regresiva y Resultados
+    function runCountdownAndResults() {
+      showScreen('screen-countdown');
+      let sec = 5;
+      const numEl = document.getElementById('countdown-num');
+      numEl.textContent = sec;
+
+      const interval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          numEl.textContent = sec;
+        } else {
+          clearInterval(interval);
+          renderResults();
+          showScreen('screen-results');
+        }
+      }, 1000);
+    }
+
+    function renderResults() {
+      const container = document.getElementById('results-list');
+      container.innerHTML = '';
+
+      QUESTIONS.forEach((qText, idx) => {
+        const qNum = idx + 1;
+        const qVotes = allVotes.filter(v => v.question_number === qNum);
+
+        // Contar votos por persona
+        const counts = {};
+        qVotes.forEach(v => {
+          counts[v.voted_for] = (counts[v.voted_for] || 0) + 1;
+        });
+
+        let maxVotes = 0;
+        let winners = [];
+        for (const [person, total] of Object.entries(counts)) {
+          if (total > maxVotes) {
+            maxVotes = total;
+            winners = [person];
+          } else if (total === maxVotes) {
+            winners.push(person);
+          }
+        }
+
+        const item = document.createElement('div');
+        item.className = 'winner-item';
+
+        if (winners.length === 0) {
+          item.innerHTML = `
+            <div class="winner-q">${qText}</div>
+            <div style="font-weight:600; color:#666;">Nadie votó en esta pregunta 🤷‍♂️</div>
+          `;
+        } else {
+          const winnerName = winners.join(' & ');
+          const firstWinnerObj = PARTICIPANTS.find(p => p.name === winners[0]);
+          const photoUrl = firstWinnerObj ? firstWinnerObj.photo : '';
+          const tieBadge = winners.length > 1 ? ' (¡Empate!)' : '';
+
+          item.innerHTML = `
+            <div class="winner-q">${qText}</div>
+            <div class="winner-row">
+              <img src="${photoUrl}" class="winner-avatar" onerror="this.src='https://api.dicebear.com/7.x/fun-emoji/svg?seed=${winners[0]}'">
+              <div class="winner-info">
+                <h3>${winnerName}</h3>
+                <div class="winner-votes">🔪 ${maxVotes} ${maxVotes === 1 ? 'puñalada' : 'puñaladas'}${tieBadge}</div>
+              </div>
+            </div>
+          `;
+        }
+        container.appendChild(item);
+      });
+    }
+
+    // 6. Controles de Anfitrión
+    function unlockAdmin() {
+      if (isAdmin) {
+        document.getElementById('admin-panel').classList.toggle('hidden');
+        return;
+      }
+      const pass = prompt('Clave de Anfitrión:');
+      if (pass === ADMIN_CODE) {
+        isAdmin = true;
+        localStorage.setItem('punuelada_admin', 'true');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        updateAdminPanel();
+      } else if (pass !== null) {
+        alert('Clave incorrecta.');
+      }
+    }
+
+    function updateAdminPanel() {
+      const statusEl = document.getElementById('admin-status-text');
+      if (!statusEl) return;
+      if (currentQuestion === 0) statusEl.textContent = 'Estado: Sala de Espera';
+      else if (currentQuestion <= 13) statusEl.textContent = `Estado: Pregunta ${currentQuestion}/13`;
+      else statusEl.textContent = 'Estado: Premiación Final';
+      updateVoteCounters();
+    }
+
+    async function adminNextStep() {
+      const next = currentQuestion + 1;
+      await db.from('game_state').update({ current_question: next }).eq('id', 1);
+    }
+
+    async function adminPrevStep() {
+      if (currentQuestion <= 0) return;
+      await db.from('game_state').update({ current_question: currentQuestion - 1 }).eq('id', 1);
+    }
+
+    async function adminResetGame() {
+      if (!confirm('¿Seguro que quieres borrar TODOS los votos y volver a la sala de espera?')) return;
+      await db.from('votes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await db.from('game_state').update({ current_question: 0 }).eq('id', 1);
+      countdownTriggered = false;
+    }
+  </script>
+</body>
+</html>
